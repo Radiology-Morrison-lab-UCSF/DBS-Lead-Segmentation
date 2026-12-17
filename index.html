@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1e2024" />
+    <title>LeadSeg — DBS lead segmentation in your browser</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f242b'/%3E%3Cpath d='M12 5v17M20 5v17' stroke='%2360a5fa' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10 24h4M18 24h4M10 27h4M18 27h4' stroke='%23e6e8ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></symbol>
+      <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3" /></symbol>
+      <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" /></symbol>
+      <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z" /><path d="M7 13l2 2M10 10l2 2M13 7l2 2" /></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2v7M12 15v7M2 12h7M15 12h7" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></symbol>
+    </svg>
+
+    <header>
+      <div class="opacity-stack" title="Layer opacity">
+        <label><span>CT</span><input id="opacityCt" type="range" min="0" max="1" step="0.05" value="1" /></label>
+        <label><span>Segmentation</span><input id="opacityMask" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+        <label><span id="opacityLeadLabel">Lead Model: Off</span><input id="opacityLead" type="range" min="0" max="1" step="0.05" value="1" /></label>
+      </div>
+      <div class="divider"></div>
+      <button class="tb-btn" id="deskullBtn" disabled>Deskull</button>
+      <select id="modelSelect" aria-label="Segmentation model" title="Which trained model to run">
+        <option value="1" selected>Fold 1 — fast</option>
+        <option value="1,2,3,4,5">Ensemble — 5 folds</option>
+        <option value="2">Fold 2</option>
+        <option value="3">Fold 3</option>
+        <option value="4">Fold 4</option>
+        <option value="5">Fold 5</option>
+      </select>
+      <select id="leadSelect" aria-label="True-size lead model" title="Fit a true-size lead model (centre line + tip) to each segmented lead">
+        <option value="">Lead Model: Off</option>
+        <option value="Medtronic 3389 / 3387">Medtronic 3389 / 3387 · 1.27 mm</option>
+        <option value="Medtronic SenSight">Medtronic SenSight · 1.36 mm</option>
+        <option value="Boston Scientific Vercise">Boston Scientific Vercise · 1.30 mm</option>
+        <option value="Abbott Infinity">Abbott Infinity · 1.27 mm</option>
+        <option value="Custom">Custom diameter…</option>
+      </select>
+      <button class="tb-btn run-btn" id="runBtn" disabled title="Open a CT first">
+        <svg class="tb-ico"><use href="#i-play" /></svg>Run
+      </button>
+      <div class="divider"></div>
+      <div class="segmented" id="dragSegmented" role="group" aria-label="Right-drag action">
+        <button data-drag="3" title="Pan / zoom"><svg class="tb-ico"><use href="#i-pan" /></svg></button>
+        <button data-drag="1" title="Brightness / contrast"><svg class="tb-ico"><use href="#i-contrast" /></svg></button>
+        <button data-drag="2" title="Measure a distance"><svg class="tb-ico"><use href="#i-ruler" /></svg></button>
+        <button data-drag="4" class="active" title="Reslice in 3D"><svg class="tb-ico"><use href="#i-cube" /></svg></button>
+      </div>
+      <button class="tb-icon-btn" id="crosshairBtn" aria-pressed="true" aria-label="Crosshairs"><svg class="tb-ico"><use href="#i-cross" /></svg></button>
+      <button class="tb-icon-btn" id="shadingBtn" aria-pressed="false" title="Shaded 3D rendering"><svg class="tb-ico"><use href="#i-sun" /></svg></button>
+      <button class="tb-icon-btn" id="resetViewBtn" title="Reset view"><svg class="tb-ico"><use href="#i-reset" /></svg></button>
+      <div class="spacer"></div>
+      <button class="tb-btn" id="openBtn">Open</button>
+      <button class="tb-btn" id="saveBtn" disabled>Save</button>
+      <button class="tb-icon-btn" id="settingsBtn" title="Segmentation settings"><svg class="tb-ico"><use href="#i-gear" /></svg></button>
+      <div class="divider"></div>
+      <button class="tb-icon-btn" id="diagnosticsBtn" title="Diagnostics"><svg class="tb-ico"><use href="#i-pulse" /></svg></button>
+      <button class="tb-icon-btn" id="aboutBtn" title="About"><svg class="tb-ico"><use href="#i-info" /></svg></button>
+      <input type="file" id="fileInput" accept=".nii,.gz,.nii.gz" multiple hidden />
+      <input type="file" id="maskInput" accept=".nii,.gz,.nii.gz" hidden />
+      <input type="file" id="folderInput" webkitdirectory multiple hidden />
+    </header>
+
+    <div id="workspace">
+    <main id="canvas-container" class="no-image">
+      <canvas id="gl1"></canvas>
+      <div id="gpuNotice" class="gpu-notice" hidden>
+        <span>This browser can't use the GPU for LeadSeg (no WebGPU), so segmentation runs on the CPU and is
+          much slower. For full speed, open this page in <b>Chrome</b> or <b>Edge</b>.</span>
+        <button class="tb-btn" id="copyUrlBtn">Copy address</button>
+        <button class="link-btn" id="gpuNoticeClose" aria-label="Dismiss">Dismiss</button>
+      </div>
+      <div id="dropHint" class="drop-hint" hidden>Drop a CT (.nii / .nii.gz) or a folder for batch</div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-card">
+          <canvas id="brainCanvas" class="brain-canvas" aria-hidden="true"></canvas>
+          <h1>DBS lead segmentation</h1>
+          <p>Open or drop a <b>post-op CT</b> (.nii / .nii.gz). If it still has the skull, press <b>Deskull</b>. Choose the model and lead, then press <b>Run</b>.</p>
+          <p class="muted">Runs entirely on this computer — the scan is never uploaded.</p>
+          <div class="empty-actions">
+            <button class="tb-btn primary" id="emptyOpenBtn">Open CT…</button>
+            <button class="tb-btn" id="emptyFolderBtn">Open folder (batch)…</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <aside id="batchPanel" hidden></aside>
+    </div>
+
+    <footer>
+      <div class="footer-content">
+        <span class="hint" id="footerHint">Drop or <button class="link-btn" id="footerOpenBtn">open</button> a CT</span>
+        <span id="location" class="location"></span>
+        <span class="footer-right">
+          <span id="huRange" class="hu-range" title="CT display range: HU shown as black and as white. Display only; it doesn't change the segmentation." hidden>
+            HU <input id="huMin" type="number" step="1" aria-label="HU shown as black" /> to
+            <input id="huMax" type="number" step="1" aria-label="HU shown as white" />
+            <button class="link-btn" id="huReset" type="button">Reset</button>
+          </span>
+          <span id="resultBadge" class="badge" hidden></span>
+          <progress id="progress" max="1" value="0" hidden></progress>
+          <span id="backendStatus" class="pill">Checking…</span>
+        </span>
+      </div>
+    </footer>
+
+    <dialog id="appDialog" closedby="any">
+      <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+      <h2 id="dialogTitle"></h2>
+      <div id="dialogBody"></div>
+      <div class="dialog-actions" id="dialogActions"></div>
+    </dialog>
+
+    <template id="settingsTemplate">
+      <div class="settings">
+        <fieldset>
+          <legend>Mask</legend>
+          <label>Probability threshold <input name="threshold" type="number" step="0.00000001" min="0" max="1" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Hole fill</legend>
+          <label class="check"><input name="holeFill" type="checkbox" /> Fill slices where a lead is missing or too thin</label>
+          <label>Low threshold <input name="holeFillLow" type="number" step="0.01" min="0" max="1" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Single-slice gap fill</legend>
+          <label class="check"><input name="gapFill" type="checkbox" /> Fill a lead missing on one slice</label>
+          <label>Tolerance (in-plane px) <input name="gapFillTolerance" type="number" step="1" min="0" max="5" /></label>
+          <label class="check"><input name="gapFillHuCheck" type="checkbox" /> Only fill bright voxels</label>
+          <label>Minimum HU (also metal for hole fill) <input name="gapFillMinHu" type="number" step="50" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Lead model</legend>
+          <label>Custom diameter (mm) <input name="leadDiameterCustom" type="number" step="0.01" min="0" max="3" /></label>
+          <p class="note">Real lead diameters; the CT blooms metal to about twice this. Check the spec sheet if critical.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Speed</legend>
+          <label class="check"><input name="cropToLeads" type="checkbox" /> Fast mode: segment only around the leads (~4× faster)</label>
+          <p class="note">Not identical to normal mode (about 5% of mask voxels differ), but as accurate against manual labels in our tests.</p>
+          <label class="check"><input name="skipMetalFree" type="checkbox" /> Skip slices without metal</label>
+          <label>Metal HU <input name="metalSkipHu" type="number" step="50" /></label>
+          <label>Batch size <input name="batchSize" type="number" step="1" min="1" max="32" /></label>
+          <label>Backend <select name="backend"><option value="auto">Auto</option><option value="webgpu">WebGPU</option><option value="wasm">CPU (WASM)</option></select></label>
+        </fieldset>
+      </div>
+    </template>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

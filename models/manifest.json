@@ -1,0 +1,79 @@
+{
+  "models": {
+    "fold1.fp32.onnx": {
+      "fold": 1,
+      "precision": "fp32",
+      "bytes": 124218837,
+      "sha256": "e746f913ebee3fac8cf6869bafb5a4d7b2d8cf60deef67d0498208338f7ffb49",
+      "max_abs_logit_error_random": {
+        "512x512": 0.000244140625,
+        "200x168": 0.000213623046875,
+        "255x301": 0.0001983642578125
+      }
+    },
+    "fold2.fp32.onnx": {
+      "fold": 2,
+      "precision": "fp32",
+      "bytes": 124218837,
+      "sha256": "741a1e246f7d15bfc31f9d45376c77dcc6087f17e74a18d7f40e0bd15b13a44d",
+      "max_abs_logit_error_random": {
+        "512x512": 7.62939453125e-05,
+        "200x168": 5.340576171875e-05,
+        "255x301": 6.866455078125e-05
+      }
+    },
+    "fold3.fp32.onnx": {
+      "fold": 3,
+      "precision": "fp32",
+      "bytes": 124218837,
+      "sha256": "c5094091680df65d5c40d7b547e4d831897dfbd67fe87e6877d588ef087caafa",
+      "max_abs_logit_error_random": {
+        "512x512": 7.62939453125e-05,
+        "200x168": 5.340576171875e-05,
+        "255x301": 5.340576171875e-05
+      }
+    },
+    "fold4.fp32.onnx": {
+      "fold": 4,
+      "precision": "fp32",
+      "bytes": 124218837,
+      "sha256": "9f162d46ac8a87c8dcca884aa139aeb4fbc87e6f557a6d5f9fbebebc07c6e0a4",
+      "max_abs_logit_error_random": {
+        "512x512": 5.340576171875e-05,
+        "200x168": 3.814697265625e-05,
+        "255x301": 4.1961669921875e-05
+      }
+    },
+    "fold5.fp32.onnx": {
+      "fold": 5,
+      "precision": "fp32",
+      "bytes": 124218837,
+      "sha256": "3249bb9d81ce162bededdc872b8e2d8eab27c07db0587437bb2e0ce460839269",
+      "max_abs_logit_error_random": {
+        "512x512": 2.6702880859375e-05,
+        "200x168": 1.9073486328125e-05,
+        "255x301": 2.6702880859375e-05
+      }
+    }
+  },
+  "constants": {
+    "probabilityThreshold": 0.99999398,
+    "gapFillTolerance": 1,
+    "gapFillMinHu": 1500.0,
+    "holeFillEnabled": true,
+    "holeFillLowThreshold": 0.75,
+    "holeMaxGapMm": 4.0,
+    "holeWeakFraction": 0.5,
+    "holeRadiusMm": 2.0,
+    "holeMinSlices": 10,
+    "holeNeighbours": 5,
+    "modelInputTransposed": true,
+    "ensembleFolds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+}

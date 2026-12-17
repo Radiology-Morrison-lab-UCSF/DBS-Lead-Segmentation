@@ -1,0 +1,15 @@
+node_modules/
+dist/
+/release/
+# model weights are large: regenerate with tools/python/export_onnx.py (manifest.json is tracked)
+models/*.onnx
+# trained checkpoints (.pth), read by tools/python/reference.py
+/weights
+# patient / test data and outputs never go in git
+testdata/
+/output/
+*.nii
+*.nii.gz
+tools/.venv/
+__pycache__/
+.DS_Store
