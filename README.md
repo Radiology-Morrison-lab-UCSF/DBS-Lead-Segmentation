@@ -7,7 +7,7 @@ Research use only, not for clinical decisions.
 
 ## 1. Download
 
-Get the latest `LeadSeg-<version>.zip` from this repository's **Releases** page and unzip it somewhere permanent. Keep the folder together.
+Get the latest `LeadSeg-<version>.zip` from this repository's **Releases** page and unzip it somewhere permanent. Keep the folder together. 
 
 ## 2. Pick a version
 
@@ -15,7 +15,7 @@ All three versions use the same model and give the same results.
 
 | Version | How to start | You need |
 |---|---|---|
-| **Web app** | Double-click `WebGUI/Start LeadSeg.command` (Mac) or `WebGUI/Start LeadSeg.bat` (Windows). The first time on a Mac: right-click → Open. | Chrome or Edge, and [Node.js](https://nodejs.org) or Python 3 |
+| **Web app** | Double-click `WebGUI/Start LeadSeg.command` (Mac) or `WebGUI/Start LeadSeg.bat` (Windows). The first time on a Mac: right-click → Open. On MacOS, you may need to go to Privacy & Security in settings and allow LeadSeg.Command Open Anyway | Chrome or Edge, and [Node.js](https://nodejs.org) or Python 3 |
 | **Command line** | Run `CommandLine/leadseg` (Windows: `leadseg.cmd`) and answer the questions. | [Node.js](https://nodejs.org) 20+ |
 | **3D Slicer** | In Slicer: Edit → Application Settings → Modules → add the `Slicer/` folder → restart. Then Modules → Segmentation → **DBS Lead Segment**. | 3D Slicer 5.8+ and [Node.js](https://nodejs.org) 20+ |
 
