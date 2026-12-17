@@ -1,3 +1,4 @@
+
 # DBS Lead Segmentation
 
 Segments DBS leads on post-op CTs. Everything runs on your own computer: scans are never uploaded.
@@ -40,15 +41,15 @@ Each version, start to finish: one CT, then a folder of CTs (batch).
 
 **Web app**
 
-https://github.com/user-attachments/assets/a95c605b-0e2e-489e-8be4-9158a5496faa
+https://github.com/user-attachments/assets/f215d726-8794-4f66-ac0b-61037c86bd11
 
 **3D Slicer**
 
-https://github.com/user-attachments/assets/e69cfe9e-6829-48b7-80f5-af7d46605d71
+https://github.com/user-attachments/assets/41065956-2d66-4d4f-9b95-0b4edc3f0115
 
 **Command line**
 
-https://github.com/user-attachments/assets/8e41ea6c-61dd-42ed-8097-e39f1cdd91fd
+https://github.com/user-attachments/assets/38182f10-e1be-402b-8c0d-10bf6b439c82
 
 ## Not a registered medical device
 
