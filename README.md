@@ -79,8 +79,6 @@ npm run release
 The zip appears in `release/`. If the log warns that MindGrab or the Slicer module was not included, fix that before
 publishing.
 
-Research use only, not for clinical decisions.
-
 ## Not a registered medical device
 
 This repository and its associated code is not a registered medical device and has not undergone third-party
