@@ -1,7 +1,7 @@
 node_modules/
 dist/
 /release/
-# model weights are large: regenerate with tools/python/export_onnx.py (manifest.json is tracked)
+# model weights are large: download with tools/fetch_models.mjs (manifest.json is tracked)
 models/*.onnx
 # trained checkpoints (.pth), read by tools/python/reference.py
 /weights

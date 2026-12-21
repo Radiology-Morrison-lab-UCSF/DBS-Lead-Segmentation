@@ -3,7 +3,7 @@
 //   npm run release                 # all 5 folds (~650 MB zip)
 //   npm run release -- --folds 1    # fold 1 only (~160 MB zip; the ensemble option is greyed out)
 //   npm run release -- --no-zip     # just the folder
-//   npm run release -- --slicer PATH  # the Slicer-DBS-Segment repo, if it isn't next to this one
+//   npm run release -- --slicer PATH  # another copy of the Slicer module (default: slicer/ in this repo)
 //
 // Output: release/LeadSeg-<version>-<yyyymmdd>[-fold1]/ and the matching .zip, with the three tools side by side,
 // sharing one copy of the models and of native MindGrab (see tools/release/bundle/README.txt):
@@ -26,6 +26,13 @@ const date = new Date().toISOString().slice(0, 10).replaceAll('-', '')
 const name = `LeadSeg-${pkg.version}-${date}${folds.length < 5 ? `-fold${folds.join('')}` : ''}`
 const OUT = join(ROOT, 'release', name)
 const mb = (n) => `${(n / 2 ** 20).toFixed(0)} MB`
+// The git commit of a folder, or 'unknown' (e.g. a repo downloaded as a ZIP from GitHub has no .git).
+const gitVersion = (cwd) => {
+  try {
+    const run = (a) => execFileSync('git', a, { cwd, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    return run(['rev-parse', '--short', 'HEAD']) + (run(['status', '--porcelain']) ? ' (with uncommitted changes)' : '')
+  } catch { return 'unknown' }
+}
 const du = (p) => (statSync(p).isDirectory() ? readdirSync(p).reduce((s, f) => s + du(join(p, f)), 0) : statSync(p).size)
 
 /** Licence texts of every package the web app bundles (the production dependencies of the packages src/ imports),
@@ -113,6 +120,9 @@ writeFileSync(join(CLI, 'package.json'), JSON.stringify({
   name: 'leadseg', version: pkg.version, private: true, type: 'module',
   description: 'LeadSeg on the command line: same pipeline as the app.', license: 'Apache-2.0',
   bin: { leadseg: 'tools/leadseg.mjs' }, scripts: { leadseg: 'node tools/leadseg.mjs' }, engines: { node: '>=20' }, dependencies: deps,
+  // npm 11+ runs dependency install scripts only when allowed here: onnxruntime-node's fetches the CUDA add-on on
+  // Linux x64 (--device cuda), webgpu's clears macOS quarantine on its GPU library.
+  allowScripts: pkg.allowScripts,
 }, null, 2) + '\n')
 writeFileSync(join(CLI, 'leadseg'), '#!/bin/sh\n# LeadSeg on the command line. ./leadseg asks questions; ./leadseg CT_OR_FOLDER [options] runs at once; ./leadseg --help\n' +
   'exec node "$(dirname "$0")/tools/leadseg.mjs" "$@"\n')
@@ -163,18 +173,17 @@ for (const [dir, platform, exe] of NATIVE) {
 
 chmodSync(join(CLI, 'tools/leadseg.mjs'), 0o755)
 
-// 3d. The 3D Slicer module (the Slicer-DBS-Segment repo, next to this one, or --slicer PATH) in Slicer/. In the bundle it
+// 3d. The 3D Slicer module (slicer/ in this repo, or --slicer PATH) in Slicer/. In the bundle it
 // segments through CommandLine/ (the same engine, ONNX models and MindGrab), so it ships without its PyTorch weights or
 // MindGrab.
-const slicerRepo = resolve(args.includes('--slicer') ? args[args.indexOf('--slicer') + 1] : join(ROOT, '..', 'Slicer-DBS-Segment'))
+const slicerRepo = resolve(args.includes('--slicer') ? args[args.indexOf('--slicer') + 1] : join(ROOT, 'slicer'))
 let slicerGit = ''
 if (existsSync(join(slicerRepo, 'Scripts/DBSLeadSegment.py'))) {
   const SLICER = join(OUT, 'Slicer')
   cpSync(join(slicerRepo, 'Scripts/DBSLeadSegment.py'), join(SLICER, 'DBSLeadSegment.py'))
   for (const d of ['UI', 'Icons']) cpSync(join(slicerRepo, 'Scripts/Resources', d), join(SLICER, 'Resources', d), { recursive: true })
-  slicerGit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: slicerRepo }).toString().trim() +
-    (execFileSync('git', ['status', '--porcelain'], { cwd: slicerRepo }).toString().trim() ? ' (with uncommitted changes)' : '')
-  console.log(`Slicer module from ${slicerRepo} (${slicerGit})`)
+  if (args.includes('--slicer')) slicerGit = gitVersion(slicerRepo)  // otherwise it is part of this repo's commit
+  console.log(`Slicer module from ${slicerRepo}`)
 } else {
   console.warn(`No Slicer module: ${slicerRepo}/Scripts/DBSLeadSegment.py not found (use --slicer PATH); the bundle has no Slicer/ folder.`)
 }
@@ -195,8 +204,7 @@ chmodSync(join(WEB, 'Start LeadSeg.command'), 0o755)
 chmodSync(join(WEB, 'serve.mjs'), 0o755)
 chmodSync(join(WEB, 'serve.py'), 0o755)
 writeFileSync(join(OUT, 'VERSION.txt'), `${name}\nbuilt ${new Date().toISOString()}\nfolds ${folds.join(', ')} (fp32)\n` +
-  `git ${execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim()}` +
-  `${execFileSync('git', ['status', '--porcelain'], { cwd: ROOT }).toString().trim() ? ' (with uncommitted changes)' : ''}\n` +
+  `git ${gitVersion(ROOT)}\n` +
   (slicerGit ? `slicer module git ${slicerGit}\n` : ''))
 console.log(`Folder: release/${name} (${mb(du(OUT))})`)
 

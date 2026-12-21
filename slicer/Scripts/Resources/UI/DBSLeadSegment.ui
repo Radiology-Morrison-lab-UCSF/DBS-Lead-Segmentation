@@ -1,0 +1,725 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ui version="4.0">
+ <class>DBSLeadSegment</class>
+ <widget class="qMRMLWidget" name="DBSLeadSegment">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>400</width>
+    <height>620</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="ctkCollapsibleButton" name="settingsCollapsibleButton">
+     <property name="text">
+      <string>Settings</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout_settings">
+      <item row="0" column="0">
+       <widget class="QLabel" name="label_model">
+        <property name="text">
+         <string>Model:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="modelSelectorComboBox">
+        <property name="toolTip">
+         <string>Select bundled 2D U-Net checkpoint (.pth) for segmentation.</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="label_threshold">
+        <property name="text">
+         <string>Threshold:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="ctkSliderWidget" name="probabilityThresholdSlider">
+        <property name="toolTip">
+         <string>Mask post-processing threshold after clipping to [0,1]. Default 0.99999398.</string>
+        </property>
+        <property name="decimals">
+         <number>8</number>
+        </property>
+        <property name="singleStep">
+         <double>0.00000001</double>
+        </property>
+        <property name="pageStep">
+         <double>0.01</double>
+        </property>
+        <property name="minimum">
+         <double>0.0</double>
+        </property>
+        <property name="maximum">
+         <double>1.0</double>
+        </property>
+        <property name="value">
+         <double>0.99999398</double>
+        </property>
+        <property name="SlicerParameterName" stdset="0">
+         <string>probabilityThreshold</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="label_applyPreprocessing">
+        <property name="text">
+         <string>Preprocessing:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QCheckBox" name="applyPreprocessingCheckBox">
+        <property name="toolTip">
+         <string>Training-matched preprocessing: clip to [-1024, 3071] HU, then per-slice z-score ((x-mean)/std) with uniform-slice fallback. Leave on unless the input is already normalized.</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+        <property name="SlicerParameterName" stdset="0">
+         <string>applyPreprocessing</string>
+        </property>
+        <property name="text">
+         <string>Clip to [-1024, 3071] HU + per-slice z-score</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="label_axis">
+        <property name="text">
+         <string>Slice axis (IJK):</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QSpinBox" name="sliceAxisSpinBox">
+        <property name="toolTip">
+         <string>Which volume axis is treated as the stack of 2D slices (must match training).</string>
+        </property>
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>2</number>
+        </property>
+        <property name="value">
+         <number>0</number>
+        </property>
+        <property name="SlicerParameterName" stdset="0">
+         <string>sliceAxis</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="label_inferenceBatchSize">
+        <property name="text">
+         <string>Inference batch size:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="inferenceBatchSizeSpinBox">
+        <property name="toolTip">
+         <string>How many CT slices the model processes at once. Lower it if you run out of memory; raising it can be faster on a GPU. Does not change the result.</string>
+        </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>512</number>
+        </property>
+        <property name="value">
+         <number>16</number>
+        </property>
+        <property name="SlicerParameterName" stdset="0">
+         <string>inferenceBatchSize</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="0" colspan="2">
+       <widget class="ctkCollapsibleButton" name="skullStrippingCollapsibleButton">
+        <property name="text">
+         <string>Skull Stripping</string>
+        </property>
+        <property name="collapsed">
+         <bool>true</bool>
+        </property>
+        <layout class="QFormLayout" name="formLayout_skullStripping">
+         <item row="0" column="0">
+          <widget class="QLabel" name="label_useMindGrab">
+           <property name="text">
+            <string>MindGrab:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QCheckBox" name="useMindGrabCheckBox">
+           <property name="toolTip">
+            <string>Remove the skull with Brainchop's MindGrab before segmenting, as the LeadSeg web app does (a few seconds). Untick only for a CT that is already deskulled.</string>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>useMindGrab</string>
+           </property>
+           <property name="text">
+            <string>Remove the skull first</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="6" column="0" colspan="2">
+       <widget class="ctkCollapsibleButton" name="postProcessingCollapsibleButton">
+        <property name="text">
+         <string>Post-Processing</string>
+        </property>
+        <property name="collapsed">
+         <bool>true</bool>
+        </property>
+        <layout class="QFormLayout" name="formLayout_postProcessing">
+         <item row="0" column="0">
+          <widget class="QLabel" name="label_gapFill">
+           <property name="text">
+            <string>Gap fill:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QCheckBox" name="gapFillCheckBox">
+           <property name="toolTip">
+            <string>Fill a lead missing on one isolated slice when it is segmented on the slices directly before and after. Never fills two-slice gaps, lead ends, or the first/last slice; never removes predicted voxels.</string>
+           </property>
+           <property name="text">
+            <string>Fill single-slice gaps</string>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>gapFillEnabled</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="label_gapFillTolerance">
+           <property name="text">
+            <string>Tolerance (px):</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QSpinBox" name="gapFillToleranceSpinBox">
+           <property name="toolTip">
+            <string>In-plane dilation (pixels) used to match the lead on the slices above and below. 0 = must overlap exactly.</string>
+           </property>
+           <property name="minimum">
+            <number>0</number>
+           </property>
+           <property name="maximum">
+            <number>5</number>
+           </property>
+           <property name="value">
+            <number>1</number>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>gapFillTolerance</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="label_gapFillHuCheck">
+           <property name="text">
+            <string>HU check:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QCheckBox" name="gapFillHuCheckBox">
+           <property name="toolTip">
+            <string>Only fill voxels whose raw (unpreprocessed) CT intensity is at least the minimum HU, i.e. metal.</string>
+           </property>
+           <property name="text">
+            <string>Require bright (metal) CT voxels</string>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>gapFillHuCheck</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="label_gapFillMinHu">
+           <property name="text">
+            <string>Minimum HU:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QDoubleSpinBox" name="gapFillMinHuSpinBox">
+           <property name="toolTip">
+            <string>Raw CT value (HU) a filled voxel must reach. Default 1500.</string>
+           </property>
+           <property name="decimals">
+            <number>0</number>
+           </property>
+           <property name="minimum">
+            <double>-1024.0</double>
+           </property>
+           <property name="maximum">
+            <double>10000.0</double>
+           </property>
+           <property name="singleStep">
+            <double>50.0</double>
+           </property>
+           <property name="value">
+            <double>1500.0</double>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>gapFillMinHu</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
+          <widget class="QLabel" name="label_holeFill">
+           <property name="text">
+            <string>Hole fill:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="1">
+          <widget class="QCheckBox" name="holeFillCheckBox">
+           <property name="toolTip">
+            <string>Fill slices where a lead is missing or much too small (up to 4 mm) between good slices of the same lead, with voxels above 0.75 probability or bright metal, as the LeadSeg web app does. Runs before gap fill.</string>
+           </property>
+           <property name="text">
+            <string>Fill missing stretches of a lead</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>holeFillEnabled</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="7" column="0" colspan="2">
+       <widget class="ctkCollapsibleButton" name="leadModelCollapsibleButton">
+        <property name="text">
+         <string>Lead Model</string>
+        </property>
+        <property name="collapsed">
+         <bool>true</bool>
+        </property>
+        <layout class="QFormLayout" name="formLayout_leadModel">
+         <item row="0" column="0">
+          <widget class="QLabel" name="label_leadModel">
+           <property name="text">
+            <string>Lead model:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QCheckBox" name="leadModelCheckBox">
+           <property name="text">
+            <string>Also make a true-size lead model</string>
+           </property>
+           <property name="toolTip">
+            <string>After segmenting, fit a centre line through each lead in the mask, find the tip from the CT, and draw the lead at its real diameter (the mask itself is ~2x wider because metal blooms on CT). Saved next to the CT as &lt;name&gt;_leadmodel_segmentation.nii.gz. Adds a few seconds per CT.</string>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>leadModelEnabled</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="label_leadModelType">
+           <property name="text">
+            <string>Lead type:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QComboBox" name="leadModelTypeCombo">
+           <property name="toolTip">
+            <string>Lead type; sets the diameter. Choose Custom to enter a diameter.</string>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>leadModelType</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="label_leadModelDiameter">
+           <property name="text">
+            <string>Diameter:</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QDoubleSpinBox" name="leadModelDiameterSpinBox">
+           <property name="suffix">
+            <string> mm</string>
+           </property>
+           <property name="decimals">
+            <number>2</number>
+           </property>
+           <property name="minimum">
+            <double>0.5</double>
+           </property>
+           <property name="maximum">
+            <double>3.0</double>
+           </property>
+           <property name="singleStep">
+            <double>0.01</double>
+           </property>
+           <property name="value">
+            <double>1.27</double>
+           </property>
+           <property name="toolTip">
+            <string>Real lead diameter in mm (set by the lead type; editable for Custom).</string>
+           </property>
+           <property name="SlicerParameterName" stdset="0">
+            <string>leadModelDiameter</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="modeTabWidget">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="singleTab">
+      <attribute name="title">
+       <string>Single CT</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayout_single">
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_input">
+         <property name="text">
+          <string>Input CT:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="qMRMLNodeComboBox" name="inputSelector">
+         <property name="toolTip">
+          <string>Choose which imported CT volume to segment. All scalar volumes in the scene are listed.</string>
+         </property>
+         <property name="nodeTypes">
+          <stringlist notr="true">
+           <string>vtkMRMLScalarVolumeNode</string>
+           <string>vtkMRMLVolumeNode</string>
+          </stringlist>
+         </property>
+         <property name="showChildNodeTypes">
+          <bool>true</bool>
+         </property>
+         <property name="selectNodeUponCreation">
+          <bool>false</bool>
+         </property>
+         <property name="noneEnabled">
+          <bool>true</bool>
+         </property>
+         <property name="addEnabled">
+          <bool>false</bool>
+         </property>
+         <property name="removeEnabled">
+          <bool>false</bool>
+         </property>
+         <property name="SlicerParameterName" stdset="0">
+          <string>inputVolume</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="label_output">
+         <property name="text">
+          <string>Output name:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="outputMaskNameLineEdit">
+         <property name="toolTip">
+          <string>Name for the output lead mask. The mask volume is created when you click Segment.</string>
+         </property>
+         <property name="placeholderText">
+          <string>e.g. XXX_segmentation</string>
+         </property>
+         <property name="SlicerParameterName" stdset="0">
+          <string>outputMaskName</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="label_singleSkip">
+         <property name="text">
+          <string>Skip existing:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QCheckBox" name="singleSkipExistingCheckBox">
+         <property name="text">
+          <string>Load the existing mask instead of re-segmenting</string>
+         </property>
+         <property name="toolTip">
+          <string>If this CT already has a saved mask next to it (&lt;Output name&gt;.nii.gz), load it for review instead of running the model again. Untick to re-segment and overwrite it.</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0" colspan="2">
+        <widget class="QPushButton" name="segmentButton">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="text">
+          <string>Segment</string>
+         </property>
+         <property name="toolTip">
+          <string>Segment the selected CT. The mask is saved next to the CT file as &lt;Output name&gt;.nii.gz on the CT's exact grid (ITK-SNAP compatible).</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="0" colspan="2">
+        <widget class="QPushButton" name="singleSaveButton">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="toolTip">
+          <string>Available after Segment. Saves the mask (with any edits you made) back to its file next to the CT, on the CT's exact grid (opens correctly in ITK-SNAP etc.). Use this instead of File → Save.</string>
+         </property>
+         <property name="text">
+          <string>Save edited mask</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="batchTab">
+      <attribute name="title">
+       <string>Batch Processing</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayout_batch">
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_batchFolder">
+         <property name="text">
+          <string>CT folder:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="ctkDirectoryButton" name="batchFolderButton">
+         <property name="toolTip">
+          <string>Folder to search (including all subfolders) for CT files (.nii, .nii.gz, .nrrd).</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="label_batchPattern">
+         <property name="text">
+          <string>Filename filter:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="batchPatternLineEdit">
+         <property name="text">
+          <string>*CT*</string>
+         </property>
+         <property name="toolTip">
+          <string>Only files whose name matches this pattern are segmented (case-insensitive; * matches anything). Use * for every image file.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="label_batchOutputTag">
+         <property name="text">
+          <string>Output name tag:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="batchOutputTagLineEdit">
+         <property name="placeholderText">
+          <string>optional, e.g. fold1</string>
+         </property>
+         <property name="toolTip">
+          <string>Added to each mask's filename so runs with different settings don't overwrite each other: &lt;CT name&gt;_&lt;tag&gt;_segmentation.nii.gz. Leave empty for &lt;CT name&gt;_segmentation.nii.gz. Skip existing only looks for masks with this same tag.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="label_batchSkip">
+         <property name="text">
+          <string>Skip existing:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QCheckBox" name="batchSkipExistingCheckBox">
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>Load existing masks instead of re-segmenting</string>
+         </property>
+         <property name="toolTip">
+          <string>If a CT already has a saved mask next to it, load that mask for review instead of running the model again.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="0" colspan="2">
+        <widget class="QPushButton" name="batchButton">
+         <property name="text">
+          <string>Segment folder</string>
+         </property>
+         <property name="toolTip">
+          <string>Segment every matching CT in the folder with the Settings below. Each CT and its mask stay in the scene for review/editing; masks are saved next to each CT as &lt;name&gt;_segmentation.nii.gz.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="0" colspan="2">
+        <widget class="QPushButton" name="batchSaveButton">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="toolTip">
+          <string>Available after Segment folder. Saves the batch masks (with any edits you made) back to their files next to each CT, on each CT's exact grid (opens correctly in ITK-SNAP etc.). Use this instead of File → Save.</string>
+         </property>
+         <property name="text">
+          <string>Save edited masks</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QProgressBar" name="batchProgressBar">
+     <property name="visible">
+      <bool>false</bool>
+     </property>
+     <property name="toolTip">
+      <string>Whole-batch progress (shown during Segment folder). The bar below shows the current CT.</string>
+     </property>
+     <property name="minimum">
+      <number>0</number>
+     </property>
+     <property name="maximum">
+      <number>100</number>
+     </property>
+     <property name="value">
+      <number>0</number>
+     </property>
+     <property name="textVisible">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QProgressBar" name="progressBar">
+     <property name="minimum">
+      <number>0</number>
+     </property>
+     <property name="maximum">
+      <number>100</number>
+     </property>
+     <property name="value">
+      <number>0</number>
+     </property>
+     <property name="textVisible">
+      <bool>true</bool>
+     </property>
+     <property name="format">
+      <string>Idle</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="progressLog">
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>160</height>
+      </size>
+     </property>
+     <property name="placeholderText">
+      <string>Status messages appear here during segmentation.</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>qMRMLNodeComboBox</class>
+   <extends>QWidget</extends>
+   <header>qMRMLNodeComboBox.h</header>
+  </customwidget>
+  <customwidget>
+   <class>qMRMLWidget</class>
+   <extends>QWidget</extends>
+   <header>qMRMLWidget.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ctkCollapsibleButton</class>
+   <extends>QWidget</extends>
+   <header>ctkCollapsibleButton.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ctkDirectoryButton</class>
+   <extends>QWidget</extends>
+   <header>ctkDirectoryButton.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ctkSliderWidget</class>
+   <extends>QWidget</extends>
+   <header>ctkSliderWidget.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources />
+ <connections>
+  <connection>
+   <sender>DBSLeadSegment</sender>
+   <signal>mrmlSceneChanged(vtkMRMLScene*)</signal>
+   <receiver>inputSelector</receiver>
+   <slot>setMRMLScene(vtkMRMLScene*)</slot>
+  </connection>
+ </connections>
+</ui>

@@ -51,6 +51,36 @@ https://github.com/user-attachments/assets/41065956-2d66-4d4f-9b95-0b4edc3f0115
 
 https://github.com/user-attachments/assets/38182f10-e1be-402b-8c0d-10bf6b439c82
 
+## Running from source
+
+You need Git and Node.js 22.12 or newer.
+
+```sh
+git clone https://github.com/Radiology-Morrison-lab-UCSF/DBS-Lead-Segmentation.git
+cd DBS-Lead-Segmentation
+npm ci
+node tools/fetch_models.mjs
+```
+
+- Web app: `npm run dev`, then open http://localhost:5173 in Chrome or Edge.
+- Command line: `npm run leadseg -- /full/path/to/CT.nii.gz`
+- 3D Slicer: in Slicer, **Edit → Application Settings → Modules → Additional module paths**, add the
+  `slicer/Scripts` folder of your clone and restart Slicer. The module is **DBS Lead Segment** (under Segmentation).
+
+### Building the release zip
+
+Build on macOS or Linux, after the steps above (including the model download). You also need `zip`, `unzip`, Python 3
+with pip, and an internet connection (the build downloads the skull-removal tool, MindGrab, from PyPI).
+
+```sh
+npm run release
+```
+
+The zip appears in `release/`. If the log warns that MindGrab or the Slicer module was not included, fix that before
+publishing.
+
+Research use only, not for clinical decisions.
+
 ## Not a registered medical device
 
 This repository and its associated code is not a registered medical device and has not undergone third-party

@@ -271,11 +271,11 @@ if (opt['no-gap-hu-check']) settings.gapFillHuCheck = false
 
 // models/ of the repo, or of the lab bundle (this script is then in <bundle>/CommandLine/tools/).
 const MODELS = [join(ROOT, 'models'), join(ROOT, '..', 'models')].find((d) => existsSync(join(d, 'manifest.json')))
-if (!MODELS) fail('models/manifest.json is missing: run tools/python/export_onnx.py first')
+if (!MODELS) fail('models/manifest.json is missing: run node tools/fetch_models.mjs first')
 const manifestPath = join(MODELS, 'manifest.json')
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 for (const f of folds) {
-  if (!existsSync(join(MODELS, `fold${f}.fp32.onnx`))) fail(`models/fold${f}.fp32.onnx is missing${manifest.models[`fold${f}.fp32.onnx`] ? '' : ' (this bundle has only some folds)'}`)
+  if (!existsSync(join(MODELS, `fold${f}.fp32.onnx`))) fail(`models/fold${f}.fp32.onnx is missing${manifest.models[`fold${f}.fp32.onnx`] ? ' (download the models: node tools/fetch_models.mjs)' : ' (this bundle has only some folds)'}`)
 }
 
 // ---------------------------------------------------------------- inputs
