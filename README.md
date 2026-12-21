@@ -7,7 +7,7 @@ Research use only, not for clinical decisions.
 
 ## 1. Download
 
-Get the latest `LeadSeg-<version>.zip` from this repository's **Releases** page and unzip it somewhere permanent. Keep the folder together. 
+Get the latest `LeadSeg-<version>.zip` from this repository's [**Releases** page](https://github.com/Radiology-Morrison-lab-UCSF/DBS-Lead-Segmentation/releases/latest) and unzip it somewhere permanent. Keep the folder together. 
 
 ## 2. Pick a version
 
