@@ -63,7 +63,7 @@ node tools/fetch_models.mjs
 ```
 
 - Web app: `npm run dev`, then open http://localhost:5173 in Chrome or Edge.
-- Command line: `npm run leadseg -- /full/path/to/CT.nii.gz`
+- Command line: `npm run leadseg`
 - 3D Slicer: in Slicer, **Edit → Application Settings → Modules → Additional module paths**, add the
   `slicer/Scripts` folder of your clone and restart Slicer. The module is **DBS Lead Segment** (under Segmentation).
 
