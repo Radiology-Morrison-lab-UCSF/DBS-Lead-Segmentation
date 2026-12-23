@@ -10,6 +10,7 @@ testdata/
 /output/
 *.nii
 *.nii.gz
+!segmentations/**/*.nii.gz
 tools/.venv/
 __pycache__/
 .DS_Store

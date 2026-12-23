@@ -79,6 +79,12 @@ npm run release
 The zip appears in `release/`. If the log warns that MindGrab or the Slicer module was not included, fix that before
 publishing.
 
+## Manual segmentations
+
+[`segmentations/`](segmentations) holds the manual lead segmentations (two raters) for the 24 public CTs
+used to test LeadSeg in our paper: 14 from open-DBS and 10 from the Lead-DBS tutorial data. The CTs are
+not included. See [`segmentations/README.md`](segmentations/README.md) for the sources and file names.
+
 ## Not a registered medical device
 
 This repository and its associated code is not a registered medical device and has not undergone third-party
